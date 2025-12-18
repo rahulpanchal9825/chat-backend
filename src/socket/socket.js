@@ -7,7 +7,7 @@ const initSocket = (io) => {
   io.on('connection', (socket) => {
     // when user connects from frontend after login
     socket.on('registerUser', (userId) => {
-      console.log("userId connected:", userId);
+      // console.log("userId connected:", userId);
       socket.userId = userId;
 
       // Add user to onlineUsers if not already

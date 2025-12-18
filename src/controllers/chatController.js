@@ -1,6 +1,7 @@
 const Joi = require('joi');
 const Conversation = require('../models/Conversation');
 const Message = require('../models/Message');
+const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
 
 // ensure a direct conversation exists between two users
@@ -71,12 +72,27 @@ exports.getMessages = asyncHandler(async (req, res) => {
 });
 
 exports.getUserDirectChats = asyncHandler(async (req, res) => {
-  const userId = req.user._id;
+  const userId = req.user._id.toString();
 
   const convos = await Conversation.find({
     type: "direct",
     participants: userId
-  }).sort({ updatedAt: -1 });
+  })
+    .populate("participants", "_id name") // all users populated
+    .sort({ updatedAt: -1 });
 
-  res.json(convos);
+  // 1. Get all participants except current user
+  const otherUsers = convos
+    .flatMap(convo =>
+      convo.participants
+        .filter(p => p._id.toString() !== userId)
+        .map(p => ({ _id: p._id.toString(), name: p.name }))
+    );
+
+  // 2. Remove duplicates by _id
+  const uniqueUsers = Array.from(
+    new Map(otherUsers.map(user => [user._id, user])).values()
+  );
+
+  res.json({ users: uniqueUsers });
 });

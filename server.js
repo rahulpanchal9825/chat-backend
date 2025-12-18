@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const authRoutes = require('./src/routes/authRoutes');
 const productRoutes = require('./src/routes/productRoutes');
 const chatRoutes = require('./src/routes/chatRoutes');
+const userRoutes = require('./src/routes/userRoutes');
 const initSocket = require('./src/socket/socket');
 
 const app = express();
@@ -22,6 +23,7 @@ app.get('/', (req, res) => res.send('API running'));
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/users', userRoutes);
 
 // error handler (no try/catch in controllers)
 app.use((err, req, res, next) => {
